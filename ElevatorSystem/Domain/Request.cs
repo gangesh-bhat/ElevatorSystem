@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 namespace ElevatorSystem.Domain
 {
-    //public enum RequestType { Hall, Car }
     public enum Direction { Up, Down }
 
     public class Request

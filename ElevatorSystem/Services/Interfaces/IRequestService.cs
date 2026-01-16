@@ -13,9 +13,6 @@ namespace ElevatorSystem.Services.Interfaces
 
         Request? GetHallRequest(int floor);
 
-        //? GetNextHallRequest();
-        //IEnumerable<Request> DrainCarRequestsForElevator(int elevatorId);
-
         bool HasPendingHallRequestOnFloor(int floor);
 
         void ClearHallRequestForFloor(int floor);

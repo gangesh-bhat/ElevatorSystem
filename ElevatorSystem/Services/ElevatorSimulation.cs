@@ -9,7 +9,6 @@ using Microsoft.Extensions.Options;
 
 namespace ElevatorSystem.Services
 {
-    // Services/ElevatorSimulation.cs
     using System;
     using System.Linq;
     using System.Threading;
@@ -82,35 +81,6 @@ namespace ElevatorSystem.Services
                                              _requests.ClearHallRequestForFloor);
                 }
             }
-
-            //var tasks = _group.GetElevators()
-            //    .Select(e => Task.Run(() =>
-            //        e.ProcessRequests(
-            //            _logger.Log,
-            //            cts.Token,
-            //            _requests.HasPendingRequestOnFloor,
-            //            _requests.ClearPendingForFloor)))
-            //    .ToList();
-
-            // Optional: cancel after fixed time for demo
-            //Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ =>
-            //{
-            //    _logger.Log("[SYSTEM] Cancelling all elevators...");
-            //    cts.Cancel();
-            //});
-
-            //try
-            //{
-            //    Task.WaitAll(tasks.ToArray());
-            //}
-            //catch (AggregateException ex)
-            //{
-            //    foreach (var inner in ex.InnerExceptions)
-            //        _logger.Log($"[ERROR] {inner.Message}");
-            //}
-
-            // Await all elevators before completing
-            //await _group.WaitForAllElevatorsAsync();
 
             Console.ReadKey();
 

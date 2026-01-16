@@ -17,7 +17,7 @@ namespace ElevatorSystem.Domain
 
         public Elevator AssignElevator(IEnumerable<Elevator> elevators, Request request)
         {
-            // Consider all elevators (idle + moving); choose by lowest ETA
+            // Consider all elevators (idle + moving) & choose by lowest ETA
             return elevators
                 .OrderBy(e => CalculateETA(e, request.Floor))
                 .First();
