@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36121.58
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem", "ElevatorSystem\ElevatorSystem.csproj", "{03A9FCF9-F3A2-4051-B51C-DF51C4BD5252}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem.Tests", "ElevatorSystem.Tests\ElevatorSystem.Tests.csproj", "{7A673546-50C9-4553-8FB4-613DB0A1429F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{03A9FCF9-F3A2-4051-B51C-DF51C4BD5252}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{03A9FCF9-F3A2-4051-B51C-DF51C4BD5252}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{03A9FCF9-F3A2-4051-B51C-DF51C4BD5252}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{03A9FCF9-F3A2-4051-B51C-DF51C4BD5252}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6F8F7EB9-325B-4AEF-B3C3-F822665C4D4B}
+	EndGlobalSection
+EndGlobal
