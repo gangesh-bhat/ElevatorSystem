@@ -9,6 +9,6 @@ namespace ElevatorSystem.Services.Logging
 {
     public class ConsoleLoggingService : ILoggingService
     {
-        public void Log(string message) => Console.WriteLine($"[LOG] {DateTime.Now:HH:mm:ss} {message}");
+        public async Task Log(string message) => await Task.Run(() => Console.WriteLine($"[LOG] {DateTime.Now:HH:mm:ss} {message}"));
     }
 }

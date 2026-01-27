@@ -14,20 +14,20 @@ namespace ElevatorSystem.Tests.Sevices
         [Fact]
         public void AddHallRequest_ShouldStoreRequest()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var service = new RequestService(Microsoft.Extensions.Options.Options.Create(settings));
 
             var request = new Request(3, Direction.Up);
             var result = service.AddHallRequest(request);
 
             Assert.True(result);
-            Assert.True(service.HasPendingHallRequestOnFloor(3));
+            Assert.True(service.HasPendingHallRequestOnFloor(3, 1));
         }
 
         [Fact]
         public void ClearHallRequest_ShouldRemoveRequest()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var service = new RequestService(Microsoft.Extensions.Options.Options.Create(settings));
 
             var request = new Request(3, Direction.Up);
@@ -35,22 +35,22 @@ namespace ElevatorSystem.Tests.Sevices
 
             service.ClearHallRequestForFloor(3);
 
-            Assert.False(service.HasPendingHallRequestOnFloor(3));
+            Assert.False(service.HasPendingHallRequestOnFloor(3, 1));
         }
 
         [Fact]
         public void HasPendingHallRequest_ShouldReturnFalse_WhenNoRequest()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var service = new RequestService(Microsoft.Extensions.Options.Options.Create(settings));
 
-            Assert.False(service.HasPendingHallRequestOnFloor(3));
+            Assert.False(service.HasPendingHallRequestOnFloor(3, 1));
         }
 
         [Fact]
         public void GetHallRequest_ShouldReturnRequest_WhenExists()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var service = new RequestService(Microsoft.Extensions.Options.Options.Create(settings));
 
             var request = new Request(3, Direction.Up);

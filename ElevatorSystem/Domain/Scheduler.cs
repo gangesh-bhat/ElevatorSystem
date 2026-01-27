@@ -11,18 +11,7 @@ namespace ElevatorSystem.Domain
         Elevator AssignElevator(IEnumerable<Elevator> elevators, Request request);
     }
 
-    // Naive nearest-car strategy; future: add direction-aware selection to reduce yo-yoing.
-    public class NearestElevatorScheduler : IScheduler
-    {
-        public Elevator AssignElevator(IEnumerable<Elevator> elevators, Request request)
-        {
-            return elevators
-                .OrderBy(e => Math.Abs(e.CurrentFloor - request.Floor))
-                .First();
-        }
-    }
-
-    // Optional round-robin strategy for demonstration.
+    // Round-robin strategy kind of load balancing.
     public class RoundRobinScheduler : IScheduler
     {
         private int _index = 0;

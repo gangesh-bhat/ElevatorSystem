@@ -13,7 +13,7 @@ namespace ElevatorSystem.Services.Interfaces
 
         Request? GetHallRequest(int floor);
 
-        bool HasPendingHallRequestOnFloor(int floor);
+        bool HasPendingHallRequestOnFloor(int floor, int direction);
 
         void ClearHallRequestForFloor(int floor);
     }

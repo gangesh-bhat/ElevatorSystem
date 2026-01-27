@@ -15,7 +15,7 @@ namespace ElevatorSystem.Tests.Elevators
         [Fact]
         public void Elevator_ShouldStartAtGroundFloor()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(1, settings);
 
             Assert.Equal(1, elevator.CurrentFloor);
@@ -24,7 +24,7 @@ namespace ElevatorSystem.Tests.Elevators
         [Fact]
         public void AddCarRequest_ShouldReject_WhenFloorOutOfRange()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(1, settings);
 
             var request = new Request(11, 1);
@@ -39,7 +39,7 @@ namespace ElevatorSystem.Tests.Elevators
         [InlineData(11, false)]
         public void AddCarRequest_ShouldValidateFloorRange(int floor, bool expected)
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(1, settings);
 
             var request = new Request(floor, 1);
@@ -51,7 +51,7 @@ namespace ElevatorSystem.Tests.Elevators
         [Fact]
         public void Elevator_ShouldInitializeWithCorrectId()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(42, settings);
 
             Assert.Equal(42, elevator.Id);
@@ -60,7 +60,7 @@ namespace ElevatorSystem.Tests.Elevators
         [Fact]
         public void Elevator_ShouldRejectDuplicateCarRequest()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(1, settings);
 
             var request = new Request(5, 1);
@@ -74,7 +74,7 @@ namespace ElevatorSystem.Tests.Elevators
         [Fact]
         public void Elevator_RemoveCarRequestForFloor_ShouldRemoveMatchingRequest()
         {
-            var settings = new ElevatorSettings { Floors = 10 };
+            var settings = new ElevatorSettings { MaxFloor = 10 };
             var elevator = new Elevator(1, settings);
 
             elevator.AddCarRequest(new Request(5, 1));

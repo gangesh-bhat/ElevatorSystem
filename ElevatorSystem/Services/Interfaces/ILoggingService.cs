@@ -8,6 +8,6 @@ namespace ElevatorSystem.Services.Interfaces
 {
     public interface ILoggingService
     {
-        void Log(string message);
+        Task Log(string message);
     }
 }

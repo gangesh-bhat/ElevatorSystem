@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,7 +10,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace ElevatorSystem.Domain
 {
-    public enum ElevatorState { Idle, MovingUp, MovingDown, DoorOpen, DoorClosed }
+    public enum ElevatorState { Idle, MovingUp, MovingDown }
 
     public class Elevator
     {
@@ -19,6 +20,8 @@ namespace ElevatorSystem.Domain
         public int Id { get; }
         public int CurrentFloor { get; private set; } = 1;
         public ElevatorState State { get; private set; } = ElevatorState.Idle;
+
+        public event EventHandler<ElevatorMovedEventArgs>? ElevatorMoved;
 
         public IReadOnlyCollection<Request> CarRequests
         {
@@ -46,8 +49,8 @@ namespace ElevatorSystem.Domain
 
         public bool AddCarRequest(Request request)
         {
-            if (request.Floor < 1 || request.Floor > _settings.Floors) return false;
-            if (request.ElevatorId != Id) return false;
+            if (request.Floor < _settings.MinFloor || request.Floor > _settings.MaxFloor) return false;
+            if (request.ElevatorId.HasValue && request.ElevatorId != Id) return false;
 
             lock (_carQueue)
             {
@@ -67,97 +70,132 @@ namespace ElevatorSystem.Domain
             }
         }
 
-        public void ProcessRequests(Action<string> log,
-                                    CancellationToken token,
-                                    Func<int, bool> hasPendingHallRequest,
-                                    Func<int, Request?> getHallRequest,
-                                    Action<int> clearHallRequest,
-                                    Action<int, int> clearAssignedElevatorQueue)
+        public async Task ProcessRequests(
+            Func<string, Task> log,
+            CancellationToken token,
+            Func<int,int, bool> hasPendingHallRequest,
+            Func<int, Request?> getHallRequest,
+            Action<int> clearHallRequest,
+            Action<int, int> clearAssignedElevatorQueue)
         {
             while (!token.IsCancellationRequested)
             {
-                if (_carQueue.Count == 0)
+                // If no requests, go idle
+                if (!_carQueue.Any())
                 {
-                    State = ElevatorState.Idle;
-                    Thread.Sleep(200);
+                    if (State != ElevatorState.Idle)
+                    {
+                        State = ElevatorState.Idle;
+                        ElevatorMoved?.Invoke(this, new ElevatorMovedEventArgs(Id, CurrentFloor, State.ToString()));
+                    }
+                    await Task.Delay(500, token);
                     continue;
                 }
 
-                var next = _carQueue.First();
-                if (next != null)
+                // Decide which direction to go if idle based on the first request comming
+                if (State == ElevatorState.Idle)
                 {
-                    _carQueue.Remove(next);
-
-                    // If this is a hall request but already cleared globally, skip it
-                    if (next.Direction.HasValue && !hasPendingHallRequest(next.Floor))
+                    if (_carQueue.Any())
                     {
-                        continue;
-                    }
+                        var carReq = _carQueue.First();
 
-                    log?.Invoke($"[SERVE] Elevator {Id} starting request to floor {next.Floor}");
-                    MoveTo(next.Floor, log, token, hasPendingHallRequest, getHallRequest, clearHallRequest, clearAssignedElevatorQueue);
-
-                    ExchangePassengers(log, token);
-                    CloseDoor();
-
-                    // If this was a hall request, clear from global dictionary
-                    if (next.Direction.HasValue)
-                        clearHallRequest(next.Floor);
-
-                    log?.Invoke($"[COMPLETE] Elevator {Id} finished car request to floor {next.Floor}");
-                }
-            }
-        }
-
-        private void MoveTo(int targetFloor,
-                            Action<string> log,
-                            CancellationToken token,
-                            Func<int, bool> hasPendingHallRequest,
-                            Func<int, Request?> getHallRequest,
-                            Action<int> clearHallRequest,
-                            Action<int, int> clearAssignedElevatorQueue)
-        {
-            while (CurrentFloor != targetFloor && !token.IsCancellationRequested)
-            {
-                CurrentFloor += CurrentFloor < targetFloor ? 1 : -1;
-                log?.Invoke($"[MOVE] Elevator {Id} at floor {CurrentFloor}");
-
-                // Opportunistic stop only for hall requests
-                if (hasPendingHallRequest(CurrentFloor))
-                {
-                    var hallReq = getHallRequest(CurrentFloor);
-                    if (hallReq != null)
-                    {
-
-                        log?.Invoke($"[STOP-OPP] Elevator {Id} adhoc stop at floor {CurrentFloor}");
-
-                        if (hallReq.Direction != null && CurrentFloor != targetFloor)
+                        if (carReq.Floor == CurrentFloor)
                         {
                             ExchangePassengers(log, token);
+                            ServeRequestsAtFloor(CurrentFloor, clearHallRequest, clearAssignedElevatorQueue);
                         }
-
-                        clearHallRequest(CurrentFloor);
-
-                        // Also clear from originally assigned elevator’s car queue
-                        if (hallReq.ElevatorId.HasValue)
-                            clearAssignedElevatorQueue(hallReq.ElevatorId.Value, CurrentFloor);
-
+                        else
+                        {
+                            State = carReq.Floor > CurrentFloor ? ElevatorState.MovingUp : ElevatorState.MovingDown;
+                            ElevatorMoved?.Invoke(this, new ElevatorMovedEventArgs(Id, CurrentFloor, State.ToString()));
+                        }
                     }
                 }
 
-                Thread.Sleep(_settings.PerFloorTravelTimeMs);
+                // Serve requests in current direction & then look for other direction
+                if (State == ElevatorState.MovingUp)
+                {
+                    var nextFloor = CurrentFloor + 1;
+                    if (nextFloor <= _settings.MaxFloor)
+                    {
+                        await MoveTo(nextFloor, log, token);
+                        // Opportunistic stops
+                        if (HasRequestAtFloor(CurrentFloor, (int)State, hasPendingHallRequest))
+                        {
+                            ExchangePassengers(log, token);
+                            ServeRequestsAtFloor(nextFloor, clearHallRequest, clearAssignedElevatorQueue);
+                        }
+                    }
+                    else
+                    {
+                        State = ElevatorState.MovingDown;
+                    }
+                }
+                else if (State == ElevatorState.MovingDown)
+                {
+                    var nextFloor = CurrentFloor - 1;
+                    if (nextFloor >= 1)
+                    {
+                        await MoveTo(nextFloor, log, token);
+
+                        // Opportunistic stops
+                        if (HasRequestAtFloor(CurrentFloor, (int)State, hasPendingHallRequest))
+                        {
+                            ServeRequestsAtFloor(nextFloor, clearHallRequest, clearAssignedElevatorQueue);
+                            ExchangePassengers(log, token);
+                        }
+                    }
+                    else
+                    {
+                        State = ElevatorState.MovingUp;
+                    }
+                }
             }
         }
 
-        private void ExchangePassengers(Action<string> log, CancellationToken token)
+        private async Task MoveTo(int floor, Func<string, Task> log, CancellationToken token)
         {
-            State = ElevatorState.DoorOpen;
-            log?.Invoke($"[STOP] Elevator {Id} at floor {CurrentFloor} exchanging passengers...");
-            Thread.Sleep(_settings.PassengerExchangeTimeMs);
-            log?.Invoke($"[READY] Elevator {Id} exchange complete.");
-            State = ElevatorState.DoorClosed;
+            await Task.Delay(_settings.PerFloorTravelTimeMs, token); // simulating per floor travel time
+            
+            CurrentFloor = floor;
+            ElevatorMoved?.Invoke(this, new ElevatorMovedEventArgs(Id, floor, State.ToString()));
+
+            await log($"Elevator {Id} arrived at floor {floor}");
         }
 
-        private void CloseDoor() => State = ElevatorState.DoorClosed;
+        private bool HasRequestAtFloor(int floor, int direction, Func<int,int, bool> hasPendingHallRequest)
+        {
+            return _carQueue.Any(r => r.Floor == floor) || hasPendingHallRequest(floor, direction);
+        }
+
+        private void ServeRequestsAtFloor(int floor, Action<int> clearHallRequest, Action<int, int> clearAssignedElevatorQueue)
+        {
+            // Clear hall requests
+            clearHallRequest(floor);
+
+            // Clear car requests
+            var carRequests = _carQueue.Where(r => r.Floor == floor).ToList();
+            foreach (var req in carRequests)
+            {
+                _carQueue.Remove(req);
+                clearAssignedElevatorQueue(Id, floor);
+            }
+        }
+
+        private void ExchangePassengers(Func<string, Task> log, CancellationToken token)
+        {
+            ElevatorMoved?.Invoke(this, new ElevatorMovedEventArgs(Id, CurrentFloor, State.ToString()));
+            ElevatorMoved?.Invoke(this, new ElevatorMovedEventArgs(Id, CurrentFloor, "RequestedStop"));
+            log($"[STOP] Elevator {Id} at floor {CurrentFloor} exchanging passengers...");
+            Thread.Sleep(_settings.PassengerExchangeTimeMs);
+            log($"[READY] Elevator {Id} exchange complete.");
+        }
+
+        public record ElevatorMovedEventArgs(int ElevatorId, int Floor, string Direction);
+
+        public void ForceState(ElevatorState state)
+        {
+            State = state;
+        }
     }
 }
