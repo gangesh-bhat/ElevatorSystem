@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem", "ElevatorS
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem.Tests", "ElevatorSystem.Tests\ElevatorSystem.Tests.csproj", "{7A673546-50C9-4553-8FB4-613DB0A1429F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem.API", "ElevatorSystem.API\ElevatorSystem.API.csproj", "{42AA7D7A-1D55-4B26-A1F1-6EBFA75EB405}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElevatorSystem.API.Tests", "ElevatorSystem.API.Tests\ElevatorSystem.API.Tests.csproj", "{BD112025-3503-4503-84CE-34D974C746CB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +25,14 @@ Global
 		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7A673546-50C9-4553-8FB4-613DB0A1429F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42AA7D7A-1D55-4B26-A1F1-6EBFA75EB405}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42AA7D7A-1D55-4B26-A1F1-6EBFA75EB405}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42AA7D7A-1D55-4B26-A1F1-6EBFA75EB405}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42AA7D7A-1D55-4B26-A1F1-6EBFA75EB405}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD112025-3503-4503-84CE-34D974C746CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD112025-3503-4503-84CE-34D974C746CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD112025-3503-4503-84CE-34D974C746CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD112025-3503-4503-84CE-34D974C746CB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

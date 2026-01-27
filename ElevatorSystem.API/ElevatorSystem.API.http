@@ -1,0 +1,6 @@
+@ElevatorSystem.API_HostAddress = http://localhost:5131
+
+GET {{ElevatorSystem.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
