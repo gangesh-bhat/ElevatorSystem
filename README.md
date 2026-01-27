@@ -110,3 +110,6 @@ Response
 }
 - Used by Angular UI to update indicators and reset pressed buttons.
 
+## Elevator UI Screen
+
+![Elevator UI](Documentation/Elevator_UI_Screen.jpg)
